@@ -1,0 +1,229 @@
+--// RAUSENIA MINI PANEL - TOGGLE + GUI + SCROLL + 4 MENU
+--// Made by Th1nH Z 💖 (Mobile + PC Drag + Animation + Scroll)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Xóa GUI cũ nếu có
+if playerGui:FindFirstChild("RauseniaMiniPanel") then
+	playerGui.RauseniaMiniPanel:Destroy()
+end
+
+local screen = Instance.new("ScreenGui")
+screen.Name = "RauseniaMiniPanel"
+screen.Parent = playerGui
+screen.ResetOnSpawn = false
+
+-- 🌸 NÚT TOGGLE TRÒN KÉO ĐƯỢC
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Parent = screen
+toggleBtn.Size = UDim2.new(0, 60, 0, 60)
+toggleBtn.Position = UDim2.new(0, 30, 0.5, -30)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+toggleBtn.BackgroundTransparency = 0.4
+toggleBtn.Text = "🧠"
+toggleBtn.TextScaled = true
+toggleBtn.Font = Enum.Font.LuckiestGuy
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.BorderSizePixel = 0
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1,0)
+
+-- Đổi màu liên tục
+task.spawn(function()
+	while true do
+		for h = 0,1,0.01 do
+			toggleBtn.BackgroundColor3 = Color3.fromHSV(h,1,1)
+			task.wait(0.02)
+		end
+	end
+end)
+
+-- Kéo toggle trên PC & Mobile
+local dragging = false
+local dragInput, dragStart, startPos
+
+toggleBtn.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = toggleBtn.Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+toggleBtn.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		toggleBtn.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- 🌸 GUI MỞ RA (Scroll + Animation)
+local mainFrame = Instance.new("Frame")
+mainFrame.Parent = screen
+mainFrame.Size = UDim2.new(0, 340, 0, 320) -- tăng chiều cao để đủ 4 toggle + spacing
+mainFrame.Position = UDim2.new(0.5, -170, 0.5, -160)
+mainFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+mainFrame.BackgroundTransparency = 0.2
+mainFrame.Visible = false
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0,12)
+
+local origSize = mainFrame.Size
+local origPos = mainFrame.Position
+
+local function SmoothOpen(frame)
+	frame.Visible = true
+	frame.Size = UDim2.new(0,1,0,1)
+	frame.Position = UDim2.new(0.5,0,0.5,0)
+	TweenService:Create(frame, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Size = origSize,
+		Position = origPos
+	}):Play()
+end
+
+local function SmoothClose(frame)
+	local tw = TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		Size = UDim2.new(0,1,0,1),
+		Position = UDim2.new(0.5,0,0.5,0)
+	})
+	tw:Play()
+	tw.Completed:Wait()
+	frame.Visible = false
+	frame.Size = origSize
+	frame.Position = origPos
+end
+
+-- ⭐ ScrollFrame
+local scroll = Instance.new("ScrollingFrame")
+scroll.Parent = mainFrame
+scroll.Size = UDim2.new(1,0,1,0)
+scroll.CanvasSize = UDim2.new(0,0,0,0)
+scroll.BackgroundTransparency = 1
+scroll.ScrollBarThickness = 6
+scroll.ScrollBarImageColor3 = Color3.fromRGB(0,255,255)
+
+local layout = Instance.new("UIListLayout")
+layout.Parent = scroll
+layout.Padding = UDim.new(0,18)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local pad = Instance.new("UIPadding")
+pad.Parent = scroll
+pad.PaddingTop = UDim.new(0,12)
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	scroll.CanvasSize = UDim2.new(0,0,0, layout.AbsoluteContentSize.Y + 20)
+end)
+
+-- ⭐ Title
+local title = Instance.new("TextLabel")
+title.Parent = scroll
+title.Size = UDim2.new(0.9,0,0,40)
+title.BackgroundTransparency = 1
+title.Text = "🔥🌸TỔNG HỢP SCRIPT RAUSENIA🌸🔥"
+title.TextScaled = true
+title.Font = Enum.Font.LuckiestGuy
+title.TextColor3 = Color3.new(1,1,1)
+
+-- ⭐ Function tạo nút
+local function MakeBtn(text)
+	local b = Instance.new("TextButton")
+	b.Parent = scroll
+	b.Size = UDim2.new(0.9,0,0,50)
+	b.BackgroundColor3 = Color3.fromRGB(255,0,0)
+	b.Text = text
+	b.TextScaled = true
+	b.Font = Enum.Font.LuckiestGuy
+	b.TextColor3 = Color3.new(1,1,1)
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,8)
+	return b
+end
+
+-- 🎣 MENU FISCHING AND DUPE
+local runBtn = MakeBtn("MENU FISCHING AND DUPE 🎣 🔴")
+local runActive = false
+runBtn.MouseButton1Click:Connect(function()
+	runActive = not runActive
+	if runActive then
+		runBtn.BackgroundColor3 = Color3.fromRGB(0,255,0)
+		runBtn.Text = "MENU FISCHING AND DUPE 🎣 🟢"
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/thinhdeptrai-netizen/trade-scam/refs/heads/main/loaderV1.0-lua"))()
+	else
+		runBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+		runBtn.Text = "MENU FISCHING AND DUPE 🎣 🔴"
+	end
+end)
+
+-- 💸 MENU BRAINROT DEALER
+local brainBtn = MakeBtn("💸MENU BRAINROT DEALER💸 🔴")
+local brainActive = false
+brainBtn.MouseButton1Click:Connect(function()
+	brainActive = not brainActive
+	if brainActive then
+		brainBtn.BackgroundColor3 = Color3.fromRGB(0,255,0)
+		brainBtn.Text = "💸MENU BRAINROT DEALER💸 🟢"
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/thinhdeptrai-netizen/BRAINROT-DEALER-TOGGLE/refs/heads/main/Ez"))()
+	else
+		brainBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+		brainBtn.Text = "💸MENU BRAINROT DEALER💸 🔴"
+	end
+end)
+
+-- 🤤 BRAINROT TRADER
+local traderBtn = MakeBtn("BRAINROT TRADER🤤 🔴")
+local traderActive = false
+traderBtn.MouseButton1Click:Connect(function()
+	traderActive = not traderActive
+	if traderActive then
+		traderBtn.BackgroundColor3 = Color3.fromRGB(0,255,0)
+		traderBtn.Text = "BRAINROT TRADER🤤 🟢"
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/thinhdeptrai-netizen/BRAINROT-TRADER-TOGGLE/refs/heads/main/Ez"))()
+	else
+		traderBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+		traderBtn.Text = "BRAINROT TRADER🤤 🔴"
+	end
+end)
+
+-- 🧨 MENU PVP RAUSENIA
+local pvpBtn = MakeBtn("🔥MENU PVP RAUSENIA🧨 🔴")
+local pvpActive = false
+pvpBtn.MouseButton1Click:Connect(function()
+	pvpActive = not pvpActive
+	if pvpActive then
+		pvpBtn.BackgroundColor3 = Color3.fromRGB(0,255,0)
+		pvpBtn.Text = "🔥MENU PVP RAUSENIA🧨 🟢"
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/thinhdeptrai-netizen/PVP-SAB-HUB/refs/heads/main/Ez"))()
+	else
+		pvpBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+		pvpBtn.Text = "🔥MENU PVP RAUSENIA🧨 🔴"
+	end
+end)
+
+-- Toggle mở/đóng GUI
+local open = false
+toggleBtn.MouseButton1Click:Connect(function()
+	open = not open
+	if open then SmoothOpen(mainFrame)
+	else SmoothClose(mainFrame)
+	end
+end)
