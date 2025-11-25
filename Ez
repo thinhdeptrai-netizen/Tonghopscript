@@ -1,5 +1,5 @@
---// RAUSENIA MINI PANEL - TOGGLE + GUI + SCROLL + 4 MENU
---// Made by Th1nH Z 💖 (Mobile + PC Drag + Animation + Scroll)
+--// RAUSENIA MINI PANEL - TOGGLE + GUI + SCROLL + 5 MENU
+--// Made by Th1nH Z 💖 (Mobile + PC Drag + Animation + Scroll + Admin Button)
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -80,8 +80,8 @@ end)
 -- 🌸 GUI MỞ RA (Scroll + Animation)
 local mainFrame = Instance.new("Frame")
 mainFrame.Parent = screen
-mainFrame.Size = UDim2.new(0, 340, 0, 320) -- tăng chiều cao để đủ 4 toggle + spacing
-mainFrame.Position = UDim2.new(0.5, -170, 0.5, -160)
+mainFrame.Size = UDim2.new(0, 340, 0, 360) -- tăng chiều cao để đủ 5 toggle + spacing
+mainFrame.Position = UDim2.new(0.5, -170, 0.5, -180)
 mainFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
 mainFrame.BackgroundTransparency = 0.2
 mainFrame.Visible = false
@@ -216,6 +216,21 @@ pvpBtn.MouseButton1Click:Connect(function()
 	else
 		pvpBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
 		pvpBtn.Text = "🔥MENU PVP RAUSENIA🧨 🔴"
+	end
+end)
+
+-- 💀 MENU ADMIN PANEL
+local adminBtn = MakeBtn("💀MENU ADMIN PANEL☠️ 🔴")
+local adminActive = false
+adminBtn.MouseButton1Click:Connect(function()
+	adminActive = not adminActive
+	if adminActive then
+		adminBtn.BackgroundColor3 = Color3.fromRGB(0,255,0)
+		adminBtn.Text = "💀MENU ADMIN PANEL☠️ 🟢"
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/thinhdeptrai-netizen/ADMIN-PANEL/refs/heads/main/EZ"))()
+	else
+		adminBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+		adminBtn.Text = "💀MENU ADMIN PANEL☠️ 🔴"
 	end
 end)
 
